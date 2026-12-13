@@ -1,10 +1,16 @@
+import os
+
 import requests
 
-API_KEY = "997957e5842e39026b945d1e960192a7"
-
 def get_data(place, forcast_days, kind):
-    url = f"http://api.openweathermap.org/data/2.5/forecast?q={place}&appid={API_KEY}"
-    response = requests.get(url)
+    api_key = os.environ.get("OPENWEATHER_API_KEY")
+    if not api_key:
+        raise RuntimeError("Set the OPENWEATHER_API_KEY environment variable.")
+    response = requests.get(
+        "https://api.openweathermap.org/data/2.5/forecast",
+        params={"q": place, "appid": api_key},
+        timeout=10,
+    )
     data  = response.json()
     filtered_data = data["list"]
     nr_values = 8 * forcast_days
